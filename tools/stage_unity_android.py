@@ -10,6 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
+import unity_effekseer
 from stage_aether_unity import compiler_source, digest
 from unity_legacy_sdk import checksum_id, download, extract_pkg
 
@@ -36,7 +37,7 @@ def android_lib_tag(version):
     if version == "2018.2.19f1":
         return "2018"
     return version.split("f", 1)[0].replace(".", "_")
-LIBRARIES = ["libemuimport.so", "libil2cpp.so", "libaetherunitycompat.so"]
+LIBRARIES = ["libemuimport.so", "libil2cpp.so", "libaetherunitycompat.so", "libaethereffekseer.so"]
 NS = "{http://schemas.android.com/apk/res/android}"
 
 
@@ -233,6 +234,7 @@ def stage(build, cache, sdk, ndk, prefix):
         native(cache, ndk, prefix, libs)
         shutil.copy2(profile, assets / "profile.zip")
         shutil.copy2(RUNTIME / "android/Unity-Builtin-Shaders-LICENSE.txt", assets / "Unity-Builtin-Shaders-LICENSE.txt")
+        unity_effekseer.extract(cache, assets, unity_effekseer.ANDROID_ARM64, libs / "libaethereffekseer.so")
         cubism_lib = libs / "libLive2DCubismCore.so"
         cubism_digest = digest(cubism_lib) if cubism_lib.is_file() else ""
         recipe = (digest(Path(__file__)) + digest(HOST / "android/GameImport.java") + PROFILE_SHA
@@ -252,6 +254,8 @@ def verify(apk):
         for name in PLAYERS:
             for item in ("pack-id", "player.jar", "data.zip"):
                 if not z.getinfo(f"assets/aether-unity/{name}/{item}").file_size: raise ValueError("Empty player component")
+        if not z.getinfo("assets/aether-unity/Effekseer-LICENSE.txt").file_size:
+            raise ValueError("Missing Effekseer license")
         if hashlib.sha256(z.read("assets/aether-unity/profile.zip")).hexdigest() != PROFILE_SHA:
             raise ValueError("Wrong class library in exported APK")
 
