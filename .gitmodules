@@ -31,7 +31,7 @@
 	url = https://github.com/AetherKiri/AetherMinori.git
 [submodule "packages/AetherKrkr"]
 	path = packages/AetherKrkr
-	url = https://github.com/AetherKiri/AetherKrkr.git
+	url = https://github.com/luxiayo/AetherKrkr.git
 [submodule "packages/AetherSoftPal"]
 	path = packages/AetherSoftPal
 	url = git@github.com:AetherKiri/AetherSoftPal.git
